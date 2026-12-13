@@ -1,497 +1,70 @@
-#  Real-Time Portfolio Risk Analysis Platform
+# Portfolio risk analytics with Spark and Kafka
 
-> **A production-grade financial risk analytics system featuring streaming data ingestion, real-time VaR calculations, REST API, and interactive dashboard**
+A simulated trade occurs at 10:00:04 and reaches Spark at 10:00:07. Should it count in the first five seconds of the minute or the next five? The answer depends on whether the question concerns the market or the pipeline.
 
-[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/)
-[![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-2.13--3.8.1-orange.svg)](https://kafka.apache.org/)
-[![Apache Spark](https://img.shields.io/badge/Apache%20Spark-3.5.0-red.svg)](https://spark.apache.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.109.0-green.svg)](https://fastapi.tiangolo.com/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.32.0-red.svg)](https://streamlit.io/)
+I built separate streaming and reporting examples to explore that distinction. The streaming job groups ticks by processing time. A Delta Lake writer preserves their original timestamps. A separate API calculates historical value at risk (VaR) from price series.
 
----
+[Design notes](https://narendranathe.github.io/portfolio-risk.html) · [Streaming job](src/streaming/spark_kafka_consumer.py) · [Delta writer](src/streaming/delta_lake_writer.py) · [FastAPI service](src/api/main.py)
 
-##  **Project Overview**
+## What each component reads and writes
 
-A comprehensive real-time portfolio risk analysis platform that demonstrates enterprise-grade data engineering and financial analytics capabilities. The system processes streaming market data through a complete pipeline from ingestion to visualization, calculating Value at Risk (VaR) metrics and providing actionable insights for risk management decisions.
+| Component | Input | Output |
+| --- | --- | --- |
+| [Producer](src/streaming/kafka_producer.py) | [Simulated market data](src/data_ingestion/market_data_simulator.py) | The Kafka topic `market-data` |
+| Spark Structured Streaming | Kafka ticks | Console updates with count, volume and price statistics by symbol in five-second windows |
+| Delta writer | The same Kafka topic | Append-only bronze records with original, Kafka and ingestion timestamps |
+| FastAPI | Most recently modified CSV under `data/processed/`, generated sample prices on fallback, or an explicit request | Per-symbol estimates and WebSocket updates |
+| [Streamlit](src/dashboard/app.py) | API responses | A dashboard with estimates by symbol |
 
-### **Key Capabilities**
+The API does not read the Delta table. A running dashboard is independent of the streaming jobs. On a missing or unreadable CSV the service can switch to generated data, so a fresh response alone cannot establish data freshness.
 
--  **Real-time streaming** with Apache Kafka (47.8 TPS sustained)
--  **Stream processing** with Apache Spark (5-second windowed aggregations)
--  **AWS Kinesis integration** for cloud-native streaming (5,000+ records)
--  **Value at Risk calculations** at 95% and 99% confidence levels
--  **RESTful API** with FastAPI for programmatic access
--  **Interactive dashboard** with Streamlit for executive insights
--  **Containerized infrastructure** with Docker Compose
--  **Advanced analytics** including concentration risk, diversification, and portfolio optimization
+## Try the API first
 
----
+Use a Python 3.11 environment from the repository root. For the API and dashboard you can install just their dependencies.
 
-##  **Architecture**
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     DATA SOURCES                                │
-│  Market Data Simulator → Generates realistic stock prices       │
-└─────────────────┬───────────────────────────────────────────────┘
-                  │
-                  ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                  STREAMING INGESTION                            │
-│  ┌──────────────────┐         ┌──────────────────┐              │
-│  │  Apache Kafka    │         │  AWS Kinesis     │              │
-│  │  - 3 Brokers     │         │  - Cloud Stream  │              │
-│  │  - Zookeeper     │         │  - 5000+ records │              │
-│  │  - 47.8 TPS      │         │  - boto3 client  │              │
-│  └──────────────────┘         └──────────────────┘              │
-└─────────────────┬───────────────────────────────────────────────┘
-                  │
-                  ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                 STREAM PROCESSING                               │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │  Apache Spark Structured Streaming                       │   │
-│  │  - Real-time windowed aggregations (5-second windows)    │   │
-│  │  - Sub-5-second latency                                  │   │
-│  │  - Exactly-once processing semantics                     │   │
-│  │  - Checkpointing for fault tolerance                     │   │
-│  └──────────────────────────────────────────────────────────┘   │
-└─────────────────┬───────────────────────────────────────────────┘
-                  │
-                  ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                   RISK ENGINE                                   │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │  Value at Risk (VaR) Calculator                          │   │
-│  │  - Historical simulation method                          │   │
-│  │  - 95% and 99% confidence levels                         │   │
-│  │  - Portfolio-level aggregation                           │   │
-│  │  - Real-time recalculation                               │   │
-│  └──────────────────────────────────────────────────────────┘   │
-└─────────────────┬───────────────────────────────────────────────┘
-                  │
-                  ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                     API LAYER                                   │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │  FastAPI REST API                                        │   │
-│  │  - GET  /status              → System health             │   │
-│  │  - GET  /symbols             → Available symbols         │   │
-│  │  - GET  /var/{symbol}        → Symbol-specific VaR       │   │
-│  │  - GET  /portfolio/var       → Portfolio-wide VaR        │   │
-│  │  - POST /var/calculate       → Custom VaR calculation    │   │
-│  │  - WS   /ws/market-data      → Real-time WebSocket       │   │
-│  └──────────────────────────────────────────────────────────┘   │
-└─────────────────┬───────────────────────────────────────────────┘
-                  │
-                  ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                  VISUALIZATION                                  │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │  Streamlit Interactive Dashboard                         │   │
-│  │  - Executive Dashboard: KPIs, alerts, recommendations    │   │
-│  │  - Deep Dive Analysis: Symbol-level risk metrics         │   │
-│  │  - Risk Alert System: Real-time monitoring               │   │
-│  │  - Portfolio Optimizer: Rebalancing suggestions          │   │
-│  │  - Auto-refresh capability (5-second intervals)          │   │
-│  └──────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────┘
-```
-
----
-
-##  **Quick Start**
-
-### **Prerequisites**
-
-- Python 3.11
-- Docker Desktop
-- Git
-
-### **1. Clone Repository**
 ```bash
-git clone https://github.com/yourusername/portfolio-risk-analysis.git
-cd portfolio-risk-analysis
+python -m pip install fastapi "uvicorn[standard]" numpy pandas requests streamlit plotly
+python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-### **2. Set Up Environment**
+In another terminal, pass ten prices in order. The response should report ten observations and a current price of 104.
+
 ```bash
-# Create conda environment
-conda create -n portfolio-risk python=3.11 -y
-conda activate portfolio-risk
-
-# Install dependencies
-pip install -r requirements.txt
+curl -X POST http://127.0.0.1:8000/var/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"symbol":"DEMO","prices":[100,101,99,102,101,103,105,102,103,104]}'
+python -m streamlit run src/dashboard/app.py
 ```
 
-### **3. Start Infrastructure**
+The [calculation](src/risk_engine/simple_var.py) takes consecutive returns, computes their fifth and first percentiles and scales their absolute magnitudes by the latest price. `GET /portfolio/var` returns a collection of symbol-level results. It does not combine holdings into a weighted portfolio or calculate risk contributions.
+
+## Run the stream separately
+
+The streaming scripts use local Spark and a Kafka broker on port 9092. Review the Windows-specific Java, Hadoop, storage and checkpoint paths in the scripts before starting. Use a compatible Java installation and matching Spark and Delta package versions. The [Delta script](src/streaming/delta_lake_writer.py) declares its own JVM packages.
+
 ```bash
-# Start Kafka cluster
-docker-compose up -d
-
-# Verify services
-docker ps
+docker compose up -d zookeeper kafka
+python -m pip install kafka-python pyspark==3.5.0 delta-spark==3.1.0
+python -m src.streaming.kafka_producer
 ```
 
-### **4. Run the Pipeline**
+While the producer is running, launch each consumer in its own terminal. Both read from the latest offsets, so let the producer continue emitting ticks.
 
-**Terminal 1 - Market Data Simulator:**
 ```bash
-python src/streaming/kafka_producer.py
+python -m src.streaming.spark_kafka_consumer
+python -m src.streaming.delta_lake_writer
 ```
 
-**Terminal 2 - Spark Streaming:**
-```bash
-python src/streaming/spark_consumer.py
-```
+The windowed job uses a ten-second watermark on processing time. The example tick goes into the window beginning at 10:00:05. To reconstruct market activity, I would parse the event timestamp, define how much lateness the report tolerates and compare the resulting windows with replays of the raw records.
 
-**Terminal 3 - FastAPI Backend:**
-```bash
-python src/api/main.py
-```
+## What I would validate next
 
-**Terminal 4 - Streamlit Dashboard:**
-```bash
-streamlit run src/dashboard/app.py
-```
+- Compare input and persisted event counts across a restart with the same checkpoint.
+- Surface the timestamp and source of each price series in the API response. Require explicit opt-in to simulated data.
+- Check sort order and missing intervals before calculating returns.
 
-### **5. Access Applications**
+[Setup troubleshooting](TROUBLESHOOTING.md) · [Separate AWS notes](README_AWS.md) · [More engineering work](https://narendranathe.github.io/)
 
--  **Dashboard:** http://localhost:8501
--  **API Docs:** http://localhost:8000/docs
--  **API Endpoint:** http://localhost:8000/portfolio/var
+## License
 
----
-
-##  **Features & Capabilities**
-
-### **Real-Time Data Streaming**
-
-- **Kafka Producer**: Simulates market data at 47.8 TPS
-- **Multi-Symbol Support**: AAPL, GOOGL, MSFT, AMZN, JPM
-- **Realistic Price Movements**: Brownian motion simulation
-- **High Throughput**: 15,000+ messages processed
-- **AWS Kinesis**: Cloud-ready alternative streaming path
-
-### **Stream Processing**
-
-- **Spark Structured Streaming**: 
-  - 5-second tumbling windows
-  - VWAP (Volume-Weighted Average Price) calculations
-  - Price aggregations (min, max, avg)
-  - Sub-5-second end-to-end latency
-- **Fault Tolerance**: Checkpointing enabled
-- **Scalability**: Distributed processing ready
-
-### **Risk Analytics**
-
-#### **Value at Risk (VaR)**
-- Historical simulation methodology
-- 95% and 99% confidence levels
-- Position-level and portfolio-level calculations
-- Real-time recalculation on new data
-
-#### **Advanced Metrics**
-- **Concentration Risk**: Herfindahl-Hirschman Index (HHI)
-- **Diversification Benefit**: Portfolio vs individual VaR comparison
-- **Risk Scoring**: 0-100 composite risk score
-- **Risk-Adjusted Returns**: Risk % relative to position size
-
-### **REST API (FastAPI)**
-```python
-# Example API Usage
-
-# Get portfolio VaR
-GET http://localhost:8000/portfolio/var
-Response: {
-  "results": [
-    {
-      "symbol": "AAPL",
-      "var_95": 10.53,
-      "var_99": 13.21,
-      "current_price": 205.67,
-      "num_observations": 100
-    }
-  ],
-  "count": 5,
-  "timestamp": "2025-12-27T..."
-}
-
-# Calculate custom VaR
-POST http://localhost:8000/var/calculate
-Body: {
-  "symbol": "CUSTOM",
-  "prices": [100, 102, 98, 101, 99, ...]
-}
-```
-
-### **Interactive Dashboard**
-
-#### **1. Executive Dashboard**
-- 5 key performance indicators
-- Real-time risk alerts (critical/warning/success)
-- Interactive Plotly visualizations
-- Portfolio composition analysis
-- Risk heatmap with treemap visualization
-- Downloadable CSV reports
-
-#### **2. Deep Dive Analysis**
-- Symbol-level risk gauge
-- Confidence level comparisons
-- Detailed recommendations per symbol
-- Risk classification (Low/Medium/High)
-
-#### **3. Risk Alert System**
-- Automated risk threshold monitoring
-- High concentration detection
-- VaR exceedance alerts
-- Actionable recommendations
-
-#### **4. Portfolio Optimizer**
-- Target risk score setting
-- Rebalancing suggestions
-- Risk-adjusted weight recommendations
-- Optimization strategy guidance
-
----
-
-##  **Performance Metrics**
-
-| Metric | Value |
-|--------|-------|
-| Kafka Throughput | 47.8 TPS sustained |
-| Spark Processing Latency | <5 seconds end-to-end |
-| API Response Time | <100ms (p95) |
-| Dashboard Refresh Rate | 5 seconds (configurable) |
-| Total Records Processed | 15,000+ |
-| AWS Kinesis Records | 5,168 |
-| Concurrent Users Supported | 10+ |
-
----
-
-##  **Technology Stack**
-
-### **Data Engineering**
-- **Apache Kafka**: Distributed streaming platform
-- **Apache Spark**: Stream processing engine
-- **AWS Kinesis**: Cloud streaming service
-- **Docker**: Containerization
-
-### **Backend**
-- **FastAPI**: Modern async Python web framework
-- **Uvicorn**: ASGI server
-- **Pydantic**: Data validation
-
-### **Frontend**
-- **Streamlit**: Interactive web applications
-- **Plotly**: Advanced visualizations
-- **Pandas**: Data manipulation
-
-### **DevOps**
-- **Docker Compose**: Multi-container orchestration
-- **Git**: Version control
-- **Conda**: Environment management
-
----
-
-##  **Project Structure**
-```
-portfolio-risk-analysis/
-├── src/
-│   ├── api/                          # FastAPI backend
-│   │   ├── __init__.py
-│   │   └── main.py                   # API endpoints & logic
-│   ├── dashboard/                    # Streamlit frontend
-│   │   ├── __init__.py
-│   │   └── app.py                    # Interactive dashboard
-│   ├── risk_engine/                  # Risk calculations
-│   │   ├── __init__.py
-│   │   └── simple_var.py             # VaR calculator
-│   └── streaming/                    # Data pipeline
-│       ├── kafka_producer.py         # Market data generator
-│       ├── spark_consumer.py         # Stream processor
-│       └── kinesis_producer.py       # AWS Kinesis producer
-├── data/
-│   ├── processed/                    # Processed datasets
-│   └── raw/                          # Raw market data
-├── notebooks/                        # Jupyter analysis notebooks
-├── docker-compose.yml                # Infrastructure setup
-├── requirements.txt                  # Python dependencies
-├── README.md                         # Project documentation
-└── .gitignore                        # Git ignore rules
-```
-
----
-
-##  **Key Learning Outcomes**
-
-### **Data Engineering**
-[X] Real-time data streaming with Apache Kafka  
-[X] Stream processing with Apache Spark Structured Streaming  
-[X]  AWS cloud services integration (Kinesis)  
-[X]  Distributed systems architecture  
-[X]  Docker containerization & orchestration  
-
-### **Software Engineering**
-[X]  RESTful API design with FastAPI  
-[X]  Asynchronous Python programming  
-[X]  Production-grade error handling  
-[X]  API documentation with OpenAPI/Swagger  
-[X]  WebSocket real-time communication  
-
-### **Financial Engineering**
-[X]  Value at Risk (VaR) methodology  
-[X]  Portfolio risk metrics & analytics  
-[X]  Concentration risk measurement (HHI)  
-[X]  Diversification benefit calculation  
-[X]  Risk-adjusted performance evaluation  
-
-### **Data Visualization**
-[X]  Interactive dashboards with Streamlit  
-[X]  Advanced charts with Plotly  
-[X]  Real-time data refresh patterns  
-[X]  Executive-level reporting  
-[X]  Actionable insights presentation  
-
----
-
-##  **Configuration**
-
-### **Kafka Settings**
-```yaml
-# docker-compose.yml
-KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
-KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
-KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-```
-
-### **Spark Configuration**
-```python
-# spark_consumer.py
-spark = SparkSession.builder \
-    .appName("PortfolioRiskAnalysis") \
-    .config("spark.jars.packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0") \
-    .getOrCreate()
-```
-
-### **API Settings**
-```python
-# main.py
-API_BASE_URL = "http://localhost:8000"
-CORS_ORIGINS = ["*"]  # Configure for production
-```
-
----
-
-##  **Sample Output**
-
-### **VaR Calculation Result**
-```json
-{
-  "symbol": "AAPL",
-  "var_95": 10.53,
-  "var_99": 13.21,
-  "current_price": 205.67,
-  "num_observations": 100,
-  "timestamp": "2025-12-27T06:30:15.123456"
-}
-```
-
-### **Risk Alert Example**
-```
- HIGH CONCENTRATION RISK
-Portfolio is concentrated (HHI: 0.35)
-Action: Reduce position sizes in top holdings
-```
-
----
-
-##  **Troubleshooting**
-
-### **Kafka Connection Issues**
-```bash
-# Check if Kafka is running
-docker ps | grep kafka
-
-# Restart Kafka cluster
-docker-compose restart
-
-# View Kafka logs
-docker logs kafka-broker-1
-```
-
-### **Spark Errors**
-```bash
-# Check Java version
-java -version  # Should be Java 11 or 17
-
-# Verify Spark installation
-pyspark --version
-```
-
-### **API Not Responding**
-```bash
-# Check if API is running
-curl http://localhost:8000/status
-
-# Restart API
-python src/api/main.py
-```
-
----
-
-##  **Future Enhancements**
-
-- [ ] Machine learning for VaR prediction
-- [ ] Multi-factor risk models
-- [ ] Real market data integration (Alpha Vantage, Yahoo Finance)
-- [ ] Historical backtesting framework
-- [ ] Monte Carlo simulation for scenario analysis
-- [ ] Options pricing and Greeks calculation
-- [ ] Portfolio optimization algorithms (Mean-Variance, Black-Litterman)
-- [ ] Alert notifications (email, Slack, SMS)
-- [ ] Database integration (PostgreSQL, MongoDB)
-- [ ] Kubernetes deployment
-- [ ] CI/CD pipeline with GitHub Actions
-- [ ] Performance monitoring with Prometheus/Grafana
-
----
-
-##  **License**
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
----
-
-##  **Author**
-
-**Narendranath Edara**  
-*Data Engineer | Financial Analytics Enthusiast*
-
----
-
-##  **Acknowledgments**
-
-- Apache Kafka community for robust streaming platform
-- Apache Spark community for powerful processing engine
-- FastAPI team for excellent framework
-- Streamlit team for intuitive dashboard framework
-- Plotly for beautiful visualizations
-
----
-
-##  **Contact**
-
-For questions, suggestions, or collaboration opportunities:
--  Email: edara.narendranath@gmail.com
--  LinkedIn: [linkedin.com/in/narendranathe](https://www.linkedin.com/in/narendranathe/)
--  GitHub: [github.com/narendranathe](https://github.com/narendranathe)
-
----
-
-<div align="center">
-
-###  If you find this project useful, please consider giving it a star!
-
-**Built with ❤️ for the Data Engineering & Financial Analytics Community**
-
-</div>
+MIT
