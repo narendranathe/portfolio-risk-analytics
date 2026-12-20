@@ -1,0 +1,35 @@
+{
+  "as_of": "2025-12-26T21:14:29.500000+00:00",
+  "feeds": {
+    "AAPL": {
+      "state": "silent",
+      "gap_ms": 1020.0,
+      "lag_ms": 104.762
+    },
+    "AMZN": {
+      "state": "silent",
+      "gap_ms": 1143.0,
+      "lag_ms": 96.622
+    },
+    "GOOGL": {
+      "state": "current",
+      "gap_ms": 961.0,
+      "lag_ms": 100.83
+    },
+    "JPM": {
+      "state": "silent",
+      "gap_ms": 1084.0,
+      "lag_ms": 100.767
+    },
+    "MSFT": {
+      "state": "current",
+      "gap_ms": 903.0,
+      "lag_ms": 99.544
+    }
+  },
+  "investigate": [
+    "AAPL",
+    "AMZN",
+    "JPM"
+  ]
+}

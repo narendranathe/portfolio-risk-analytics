@@ -1,0 +1,65 @@
+{
+  "records": 2063,
+  "duplicates_ignored": 0,
+  "symbols": [
+    "AAPL",
+    "AMZN",
+    "GOOGL",
+    "JPM",
+    "MSFT"
+  ],
+  "observed_late_ticks": 34,
+  "first_observed_breach": {
+    "record": "49670264113246220113422590907491417985621935831851728898",
+    "symbol": "AMZN",
+    "lag_ms": 117.987,
+    "received": "2025-12-26T21:12:32.340000+00:00"
+  },
+  "p95_ms": 102.779,
+  "peak_ms": 333.33,
+  "target_ms": 110.0,
+  "targets": {
+    "train": 1233,
+    "validation": 411,
+    "test": 411
+  },
+  "validation_mae_ms": {
+    "last": 4.7808,
+    "median8": 3.1193,
+    "linear": 3.0775,
+    "lstm": 4.1807
+  },
+  "selected_on_validation": "linear",
+  "test_breaches": 6,
+  "test": {
+    "last": {
+      "mae_ms": 3.4914,
+      "early_warnings": 0,
+      "false_alarms": 6,
+      "misses": 6
+    },
+    "median8": {
+      "mae_ms": 2.4624,
+      "early_warnings": 0,
+      "false_alarms": 0,
+      "misses": 6
+    },
+    "linear": {
+      "mae_ms": 2.418,
+      "early_warnings": 0,
+      "false_alarms": 0,
+      "misses": 6
+    },
+    "lstm": {
+      "mae_ms": 2.9846,
+      "early_warnings": 0,
+      "false_alarms": 3,
+      "misses": 6
+    }
+  },
+  "last_observed_ms": 99.544,
+  "next_estimate_ms": 97.923,
+  "observed_breach": false,
+  "next_warning": false,
+  "decision": "Keep the observed-lag alarm. The selected forecast missed late records."
+}

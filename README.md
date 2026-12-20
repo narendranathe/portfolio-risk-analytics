@@ -6,6 +6,14 @@ I built separate streaming and reporting examples to explore that distinction. T
 
 [Design notes](https://narendranathe.github.io/portfolio-risk.html) · [Streaming job](src/streaming/spark_kafka_consumer.py) · [Delta writer](src/streaming/delta_lake_writer.py) · [FastAPI service](src/api/main.py)
 
+## [Can we warn about a late feed?](projects/feed-watch/)
+
+On 2,063 simulated ticks captured through Kinesis, four forecasting methods missed all six late records in the test window. I added a separate monitor for late arrivals and silent symbols.
+
+Run `python3 projects/feed-watch/feed_watch.py` from the repository root with Python 3.11+ and NumPy.
+
+[Project and tests](projects/feed-watch/) · [Example output](projects/feed-watch/example.json) · [Portfolio case study](https://narendranathe.github.io/case-studies/#lstm) · [Interactive demo](https://narendranathe.github.io/lab/#lstm) · [Watch MP4](https://narendranathe.github.io/static/demos/lstm.mp4)
+
 ## What each component reads and writes
 
 | Component | Input | Output |
