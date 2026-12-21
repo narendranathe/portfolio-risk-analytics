@@ -1,8 +1,10 @@
-# Can the team spot a stale market feed?
+# Feed Watch
 
 [Portfolio](https://narendranathe.github.io/#lstm) · [Case study](https://narendranathe.github.io/case-studies/#lstm) · [Try the LSTM](https://narendranathe.github.io/lab/#lstm) · [33-second MP4](https://narendranathe.github.io/static/demos/lstm.mp4) · [Backtest results](example.json)
 
-A dashboard can keep showing the last price after a symbol stops updating. The on-call engineer needs to know whether records are arriving late or have stopped entirely. I tested how much warning a forecast provides and built a separate check for both failure modes.
+A price can stay on screen long after the last update arrives. How would a trading desk know whether the market was quiet or the feed had stopped?
+
+I started with a forecast. On average the predictions looked close, but all four methods missed the six late updates in the test. I added a second check that runs even when no new message arrives. It uses the time since the last update for each symbol, so silence itself can trigger a warning.
 
 ## Run the replay
 

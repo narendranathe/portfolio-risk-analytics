@@ -1,6 +1,8 @@
 # Filing Lens
 
-**A researcher sees two diluted EPS figures for NVIDIA’s fiscal 2024. Which one belongs in a historical screen?**
+Suppose you’re trying to reproduce a stock screen from February 2024. You look up NVIDIA’s diluted earnings per share and find $11.93 in one annual report and $1.19 in another. Both refer to fiscal 2024. A stock split explains the difference, but only one of those reports existed in February.
+
+I built Filing Lens so you can ask for a number as of a particular day and go straight to the SEC filing that supports it. Try moving the cutoff back one day from February 21, 2024. There’s no eligible annual filing yet, so the tool waits.
 
 [Open the research tool](https://financial-data-lab.narendranath9.chatgpt.site/) · [Read an API answer](https://financial-data-lab.narendranath9.chatgpt.site/api/filings?ticker=NVDA&year=2024&asOf=2024-02-21&query=eps) · [Test run](https://github.com/narendranathe/portfolio-risk-analytics/actions/runs/50835258877) · [Data refresh](https://github.com/narendranathe/portfolio-risk-analytics/actions/runs/50833696727)
 

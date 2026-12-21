@@ -1,8 +1,12 @@
-# Financial research and market data engineering
+# Financial research and market data
+
+I wanted to reconstruct what an analyst could have known on a particular day. Two things made that harder than I expected. A company can publish a new version of an old figure, and a price update can arrive too late for the window it belongs to.
+
+I’m [Naren Edara](https://narendranathe.github.io/). I work on reporting systems at ExponentHR. These are independent experiments with public filings and simulated market data.
 
 ## [Filing Lens](projects/filing-lens/)
 
-A historical screen sees $11.93 in one filing and $1.19 in the next for the same fiscal year. Choose what an analyst could have known on a given date. The tool links the answer to SEC filings, checks units and refuses incomplete calculations.
+NVIDIA’s annual report showed $11.93 in diluted earnings per share for fiscal 2024. A year later it showed $1.19 for the same year. There had been a ten-for-one stock split in between. Change the date in Filing Lens and you can read the filing behind each figure.
 
 [Try it live](https://financial-data-lab.narendranath9.chatgpt.site/) · [Architecture, tests and MCP tools](projects/filing-lens/) · [Public API](https://financial-data-lab.narendranath9.chatgpt.site/api/filings?ticker=NVDA&year=2024&asOf=2024-02-21&query=eps)
 
@@ -16,7 +20,7 @@ I built separate streaming and reporting examples to explore that distinction. T
 
 ## [Can we warn about a late feed?](projects/feed-watch/)
 
-On 2,063 simulated ticks captured through Kinesis, four forecasting methods missed all six late records in the test window. I added a separate monitor for late arrivals and silent symbols.
+If the price on a dashboard hasn’t moved, how long should you wait before checking the feed? I tested four forecasts on 2,063 simulated price updates captured through Kinesis. All four missed every one of the six late arrivals in the test set. I added a separate monitor for delays and for symbols that go quiet.
 
 Run `python3 projects/feed-watch/feed_watch.py` from the repository root with Python 3.11+ and NumPy.
 
