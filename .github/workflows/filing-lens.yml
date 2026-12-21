@@ -1,0 +1,23 @@
+name: SEC annual evidence refresh
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['projects/filing-lens/ingest.py', '.github/workflows/filing-lens.yml']
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch three issuers and stage a candidate for review
+        run: python3 projects/filing-lens/ingest.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: companyfacts
+          path: candidate.json
+          retention-days: 14
