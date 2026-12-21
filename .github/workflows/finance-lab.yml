@@ -1,0 +1,48 @@
+name: Financial Data Lab evidence and live acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['projects/filing-lens/*.mjs', 'projects/filing-lens/ops/*.py', 'projects/filing-lens/web/**', 'projects/filing-lens/facts.json', 'projects/filing-lens/model.json', 'projects/filing-lens/ontology.json', '.github/workflows/finance-lab.yml']
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test projects/filing-lens/tests.mjs
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          mkdir -p tour
+          python -m pip install -q mcp==1.27.2 playwright==1.58.0 imageio-ffmpeg==0.6.0
+          python -m playwright install chromium --only-shell
+      - name: Verify stdio with three live remote tools
+        run: python projects/filing-lens/ops/test_mcp.py
+      - name: Probe 72 read-only requests
+        if: always()
+        run: python projects/filing-lens/ops/probe.py
+      - name: Record desktop and verify mobile
+        if: always()
+        run: python projects/filing-lens/ops/record.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: financial-lab
+          path: tour/
+          retention-days: 14

@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "relations": [
+    ["Issuer","files","AnnualReport"],["AnnualReport","asserts","Fact"],
+    ["Fact","measures","Metric"],["Fact","covers","FiscalPeriod"],
+    ["Fact","expressedIn","Unit"],["DerivedMetric","requires","Metric"]
+  ],
+  "metrics": {
+    "eps": {"label":"Diluted earnings per share","unit":"USD/shares","tag":"EarningsPerShareDiluted"},
+    "cash": {"label":"Operating cash flow","unit":"USD","tag":"NetCashProvidedByUsedInOperatingActivities"},
+    "capex": {"label":"Capital expenditures","unit":"USD","tag":"PaymentsToAcquirePropertyPlantAndEquipment"},
+    "income": {"label":"Net income","unit":"USD","tag":"NetIncomeLoss"},
+    "revenue": {"label":"Revenue","unit":"USD","tag":"RevenueFromContractWithCustomerExcludingAssessedTax"},
+    "fcf": {"label":"Free cash flow","unit":"USD","requires":["cash","capex"],"operator":"subtract","join":["ticker","accn","start","end","unit"]}
+  }
+}

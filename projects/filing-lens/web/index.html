@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financial Data Lab · Narendranath Edara</title>
+<meta name="description" content="Replay a public filing as of a historical date or investigate a balanced payout batch with a hidden merchant error.">
+<link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap top"><a href="/" class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="#3153de" d="M0 0H30V7H0zM0 11H21V18H0zM0 22H11V29H0z"/></svg>Financial Data Lab</a><a class="author" href="https://narendranathe.github.io/">Naren Edara ↗</a></div></header>
+<main class="wrap">
+<nav aria-label="Choose a case"><a id="filingTab" href="/">01 &nbsp; Filing Lens</a><a id="payTab" href="/?view=settlement">02 &nbsp; Settlement Control</a></nav>
+<div id="filings">
+<p class="eyebrow">Equity research &nbsp; / &nbsp; SEC annual filings</p>
+<h1>One fiscal year. Two EPS figures.</h1>
+<p class="intro">Which number could an analyst have used at the time? Move the cutoff to compare NVIDIA’s original and split-adjusted earnings per share.</p>
+<div class="quick" id="dates"><button data-preset="before">Before filing</button><button data-preset="first">Original 10-K</button><button data-preset="later">After the split</button><button data-preset="apple">Try Apple cash flow ↗</button></div>
+<section class="panel" aria-label="Annual research workspace">
+<form id="form">
+<label>Issuer<select name="ticker"><option>NVDA</option><option>AAPL</option><option>MSFT</option></select></label>
+<label>Fiscal end year<select name="year"><option>2023</option><option selected>2024</option><option>2025</option><option>2026</option></select></label>
+<label>Knowledge cutoff<input name="asOf" type="date" required value="2024-02-21" max="2026-11-30"></label>
+<label class="metric">Metric or short question<input list="metrics" name="query" value="Diluted EPS" maxlength="100" required autocomplete="off"></label>
+<datalist id="metrics"><option value="Diluted EPS"><option value="Operating cash flow"><option value="Net income"><option value="Revenue"><option value="Capital expenditures"><option value="Free cash flow"></datalist>
+<button class="run">Retrieve ↗</button>
+</form>
+<div id="answer" aria-live="polite"></div>
+</section>
+<details><summary>How the research tool works</summary>
+<p>A linear support vector machine maps a short question to one of six metrics. A small financial ontology defines eligible XBRL tags, units and the cash flow calculation. A date filter removes filings published after the selected day. The tool returns a cited fact, performs a same-filing subtraction or holds the answer for review.</p>
+<p>Coverage includes 117 annual observations through November 30, 2026. The filing date is inclusive and has no intraday timestamp. Only matched tags are available. NVIDIA revenue and capital expenditure tags are outside this mapping. A later comparative value can use a different share basis.</p>
+<p>Use public metric names only. Questions travel in the API URL. No external model receives your input.</p></details>
+</div>
+<div id="settlement" hidden>
+<p class="eyebrow">Payments operations &nbsp; / &nbsp; Daily close</p>
+<h1>The batch balances. Who’s short?</h1>
+<p class="intro">A processor says the payouts match. Check each merchant before signing off, then replay a duplicate or a conflicting payment.</p>
+<div class="quick" id="cases"><button data-case="offset">Wrong merchant</button><button data-case="retry">Duplicate retry</button><button data-case="conflict">Conflicting ID</button><button data-case="currency">Currency mismatch</button><button data-case="clear">Corrected batch</button></div>
+<section class="panel" aria-label="Settlement results"><div id="audit" aria-live="polite"></div></section>
+<details id="ledger"><summary>Inspect processor events</summary><div id="events"></div></details>
+<details><summary>What this control checks</summary><p>Net due equals charges less refunds and fees, grouped by batch, merchant and currency. An exact replay counts once. If an event ID changes meaning the batch stops. The JavaScript service is checked against SQLite for each fixture. Merchants and events are simulated. No funds move.</p></details>
+</div>
+<footer><span id="coverage"></span><div><a id="api" href="/api/health">Response JSON ↗</a><a id="source" href="https://github.com/narendranathe">Code &amp; tests ↗</a></div></footer>
+</main></body></html>
