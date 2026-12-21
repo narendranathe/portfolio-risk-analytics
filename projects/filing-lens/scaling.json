@@ -1,0 +1,36 @@
+{
+  "runtime": "v24.24.0",
+  "available_parallelism": 9,
+  "calls_per_trial": 24000,
+  "warmup_per_worker": 600,
+  "network": false,
+  "results": [
+    {
+      "workers": 1,
+      "rates": [
+        22967,
+        24696,
+        22607
+      ],
+      "median_per_second": 22967
+    },
+    {
+      "workers": 2,
+      "rates": [
+        37195,
+        42733,
+        39796
+      ],
+      "median_per_second": 39796
+    },
+    {
+      "workers": 4,
+      "rates": [
+        56414,
+        70773,
+        64145
+      ],
+      "median_per_second": 64145
+    }
+  ]
+}

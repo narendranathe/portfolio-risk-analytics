@@ -12,6 +12,10 @@
 
 The underlying period ends January 28, 2024 in both filings. Overwriting the first value would change what a historical screen sees. This tool selects reported values. A return model would also need consistent price adjustments, precise acceptance timestamps and trading calendars.
 
+[![Filing Lens demo frame](https://narendranathe.github.io/static/demos/filings.webp)](https://narendranathe.github.io/static/demos/filings.mp4)
+
+[22-second recording](https://narendranathe.github.io/static/demos/filings.mp4) · [Case study](https://narendranathe.github.io/case-studies/#filings) · [Portfolio](https://narendranathe.github.io/)
+
 ## Flow of evidence
 
 ```mermaid
@@ -71,6 +75,18 @@ Use a stdio client with the virtual environment Python executable and the absolu
 The [public run](probe.json) validated 72 read-only responses, 75,312 decoded JSON bytes and zero paid model calls. Across 24 requests per setting, client-side p95 was 195.87 ms at concurrency 1, 107.57 ms at 3 and 100.44 ms at 6. Requests include network and TLS from one runner. Warm-up and geography affect the result. This sample cannot establish a sustained throughput or availability guarantee.
 
 For a comparable self-managed deployment, [Cloudflare Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) lists $0.30 per extra million requests on Standard. If all 72 requests were above the allowance, their request-only cost would be about $0.000022. This excludes base fees, CPU, CI, transfer and any hosting platform charges. It is an illustrative estimate. Actual hosting invoices and business savings are unknown.
+
+### Isolated scalability test
+
+I also ran the same worker module in-process with a mix of six scenarios, including a pre-filing hold, a derived metric and a quarantined payout. Each configuration ran three trials of 24,000 validated calls after warming each worker with 600 calls. There was no network traffic.
+
+| Worker threads | Median calls per second | Relative to one |
+| --- | ---: | ---: |
+| 1 | 22,967 | 1.00× |
+| 2 | 39,796 | 1.73× |
+| 4 | 64,145 | 2.79× |
+
+[Raw results](scaling.json) · [Benchmark](bench.mjs). After building the module, run `node bench.mjs worker.mjs` with Node 24.24.0. This measures parsing, routing, calculations, serialization and response validation on a single machine. It excludes TLS, network, cloud scheduling, database I/O and external models. Using four workers improved throughput less than fourfold. CPU profiling and network tests under a realistic request mix would be needed before choosing capacity.
 
 ## Coverage and limits
 
