@@ -1,4 +1,12 @@
-# Portfolio risk analytics with Spark and Kafka
+# Financial research and market data engineering
+
+## [Filing Lens](projects/filing-lens/)
+
+A historical screen sees $11.93 in one filing and $1.19 in the next for the same fiscal year. Choose what an analyst could have known on a given date. The tool links the answer to SEC filings, checks units and refuses incomplete calculations.
+
+[Try it live](https://financial-data-lab.narendranath9.chatgpt.site/) · [Architecture, tests and MCP tools](projects/filing-lens/) · [Public API](https://financial-data-lab.narendranath9.chatgpt.site/api/filings?ticker=NVDA&year=2024&asOf=2024-02-21&query=eps)
+
+## Portfolio risk analytics with Spark and Kafka
 
 A simulated trade occurs at 10:00:04 and reaches Spark at 10:00:07. Should it count in the first five seconds of the minute or the next five? The answer depends on whether the question concerns the market or the pipeline.
 

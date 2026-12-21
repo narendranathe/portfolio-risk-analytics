@@ -1,0 +1,29 @@
+[
+  {
+    "concurrency": 1,
+    "validated": 24,
+    "bytes": 25104,
+    "wall_s": 2.354,
+    "rps": 10.19,
+    "median_ms": 82.87,
+    "p95_ms": 195.87
+  },
+  {
+    "concurrency": 3,
+    "validated": 24,
+    "bytes": 25104,
+    "wall_s": 0.679,
+    "rps": 35.33,
+    "median_ms": 77.47,
+    "p95_ms": 107.57
+  },
+  {
+    "concurrency": 6,
+    "validated": 24,
+    "bytes": 25104,
+    "wall_s": 0.38,
+    "rps": 63.23,
+    "median_ms": 78.6,
+    "p95_ms": 100.44
+  }
+]
