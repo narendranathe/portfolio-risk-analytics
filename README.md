@@ -2,7 +2,7 @@
 
 I wanted to reconstruct what an analyst could have known on a particular day. Two things made that harder than I expected. A company can publish a new version of an old figure, and a price update can arrive too late for the window it belongs to.
 
-I’m [Naren Edara](https://narendranathe.github.io/). I work on reporting systems at ExponentHR. These are independent experiments with public filings and simulated market data.
+I’m [Narendranath Edara](https://narendranathe.github.io/). I work on reporting systems at ExponentHR. These are independent experiments with public filings and simulated market data.
 
 ## [Filing Lens](projects/filing-lens/)
 
@@ -10,11 +10,11 @@ NVIDIA’s annual report showed $11.93 in diluted earnings per share for fiscal 
 
 [Try it live](https://financial-data-lab.narendranath9.chatgpt.site/) · [Architecture, tests and MCP tools](projects/filing-lens/) · [Public API](https://financial-data-lab.narendranath9.chatgpt.site/api/filings?ticker=NVDA&year=2024&asOf=2024-02-21&query=eps)
 
-## Portfolio risk analytics with Spark and Kafka
+## Portfolio risk analytics with PySpark and Kafka
 
 A simulated trade occurs at 10:00:04 and reaches Spark at 10:00:07. Should it count in the first five seconds of the minute or the next five? The answer depends on whether the question concerns the market or the pipeline.
 
-I built separate streaming and reporting examples to explore that distinction. The streaming job groups ticks by processing time. A Delta Lake writer preserves their original timestamps. A separate API calculates historical value at risk (VaR) from price series.
+I built separate streaming and reporting examples to explore that distinction. I used PySpark and Spark Structured Streaming to group Kafka ticks into five-second windows by processing time. A separate Delta Lake writer records event time, Kafka time and ingestion time in a Delta table. That lets me trace where an update was delayed. A separate API calculates historical value at risk (VaR) from price series.
 
 [Design notes](https://narendranathe.github.io/portfolio-risk.html) · [Streaming job](src/streaming/spark_kafka_consumer.py) · [Delta writer](src/streaming/delta_lake_writer.py) · [FastAPI service](src/api/main.py)
 
