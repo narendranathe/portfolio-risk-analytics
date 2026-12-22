@@ -1,5 +1,7 @@
 # Feed Watch
 
+[Why I chose this design](design.md) · [Step through the example](https://narendranathe.github.io/case-studies/market-data/) · [Estimate the cost](https://narendranathe.github.io/case-studies/market-data/#estimate)
+
 [Portfolio](https://narendranathe.github.io/#lstm) · [Case study](https://narendranathe.github.io/case-studies/#lstm) · [Try the LSTM](https://narendranathe.github.io/lab/#lstm) · [33-second MP4](https://narendranathe.github.io/static/demos/lstm.mp4) · [Backtest results](example.json)
 
 A price can stay on screen long after the last update arrives. How would a trading desk know whether the market was quiet or the feed had stopped?

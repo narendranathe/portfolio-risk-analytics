@@ -1,5 +1,7 @@
 # Filing Lens
 
+[Why I chose this design](design.md) · [Step through the example](https://narendranathe.github.io/case-studies/filing-lens/) · [Estimate the cost](https://narendranathe.github.io/case-studies/filing-lens/#estimate)
+
 Suppose you’re trying to reproduce a stock screen from February 2024. You look up NVIDIA’s diluted earnings per share and find $11.93 in one annual report and $1.19 in another. Both refer to fiscal 2024. A stock split explains the difference, but only one of those reports existed in February.
 
 I built Filing Lens so you can ask for a number as of a particular day and go straight to the SEC filing that supports it. Try moving the cutoff back one day from February 21, 2024. There’s no eligible annual filing yet, so the tool waits.

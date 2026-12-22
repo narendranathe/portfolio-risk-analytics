@@ -4,6 +4,11 @@ I wanted to reconstruct what an analyst could have known on a particular day. Tw
 
 I’m [Narendranath Edara](https://narendranathe.github.io/). I work on reporting systems at ExponentHR. These are independent experiments with public filings and simulated market data.
 
+**Follow a decision from input to result**
+
+- [Which filing was public that day?](projects/filing-lens/design.md) See why I kept two dates and chose a small classifier. [Change the cutoff and hosting assumptions](https://narendranathe.github.io/case-studies/filing-lens/).
+- [Could the desk trust the last price?](projects/feed-watch/design.md) Compare the Spark window test with a separate delay forecast. [Advance the clock and price the storage](https://narendranathe.github.io/case-studies/market-data/).
+
 | Project | Implementation | Tests | GitHub Actions |
 | --- | --- | --- | --- |
 | [Filing Lens](projects/filing-lens/) | [SEC retrieval](projects/filing-lens/engine.mjs) · [MCP tools](projects/filing-lens/ops/tools_server.py) | [Filing cutoffs and citations](projects/filing-lens/tests.mjs) | [Run](https://github.com/narendranathe/portfolio-risk-analytics/actions/runs/51125649071) |
