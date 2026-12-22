@@ -4,6 +4,12 @@ I wanted to reconstruct what an analyst could have known on a particular day. Tw
 
 I’m [Narendranath Edara](https://narendranathe.github.io/). I work on reporting systems at ExponentHR. These are independent experiments with public filings and simulated market data.
 
+| Project | Implementation | Tests | GitHub Actions |
+| --- | --- | --- | --- |
+| [Filing Lens](projects/filing-lens/) | [SEC retrieval](projects/filing-lens/engine.mjs) · [MCP tools](projects/filing-lens/ops/tools_server.py) | [Filing cutoffs and citations](projects/filing-lens/tests.mjs) | [Run](https://github.com/narendranathe/portfolio-risk-analytics/actions/runs/51125649071) |
+| [Portfolio Risk Analytics](src/streaming/) | [PySpark windows](src/streaming/spark_kafka_consumer.py) · [Delta Lake writer](src/streaming/delta_lake_writer.py) | [Delayed tick replay](tests/test_market_windows.py) | [Runs](https://github.com/narendranathe/portfolio-risk-analytics/actions/workflows/market-windows.yml) |
+| [Feed Watch](projects/feed-watch/) | [Late feed monitor](projects/feed-watch/feed_watch.py) | [Forecasts and alerts](projects/feed-watch/test_feed_watch.py) | [Run](https://github.com/narendranathe/portfolio-risk-analytics/actions/runs/50922301008) |
+
 ## [Filing Lens](projects/filing-lens/)
 
 NVIDIA’s annual report showed $11.93 in diluted earnings per share for fiscal 2024. A year later it showed $1.19 for the same year. There had been a ten-for-one stock split in between. Change the date in Filing Lens and you can read the filing behind each figure.
@@ -57,6 +63,19 @@ python -m streamlit run src/dashboard/app.py
 ```
 
 The [calculation](src/risk_engine/simple_var.py) takes consecutive returns, computes their fifth and first percentiles and scales their absolute magnitudes by the latest price. `GET /portfolio/var` returns a collection of symbol-level results. It does not combine holdings into a weighted portfolio or calculate risk contributions.
+
+## Replay five ticks without a Kafka broker
+
+The [test](tests/test_market_windows.py) feeds a temporary JSON file to Spark Structured Streaming. It uses the same aggregation as the Kafka consumer and fixes the processing timestamps so you can repeat the run. A trade made at 10:00:04 arrives at 10:00:07. In the 10:00:05 window, that trade and one other trade for symbol A have an average price of 103 and a combined volume of 8. A trade for symbol B stays separate.
+
+From the repository root, use Python 3.11 and Java 17 in a fresh environment.
+
+```sh
+python -m pip install pyspark==3.5.0
+python -B -m unittest discover -s tests -p test_market_windows.py -v
+```
+
+This checks the five-second window boundaries, aggregation and symbol isolation. Kafka transport, Delta persistence and recovery from a failed checkpoint need separate tests.
 
 ## Run the stream separately
 

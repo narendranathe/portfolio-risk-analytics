@@ -1,0 +1,31 @@
+name: Replay market ticks in Spark
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/streaming/spark_kafka_consumer.py"
+      - "tests/test_market_windows.py"
+      - ".github/workflows/market-windows.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      SPARK_LOCAL_IP: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pyspark==3.5.0
+      - name: Check the delayed tick, exact boundaries and symbol isolation
+        run: python -B -m unittest discover -s tests -p test_market_windows.py -v

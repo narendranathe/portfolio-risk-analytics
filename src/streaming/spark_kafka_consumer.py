@@ -1,37 +1,56 @@
-"""
-Spark Kafka Streaming - WORKING VERSION
-"""
+"""Summarize market ticks by symbol and five-second processing window."""
 
 import os
 import sys
 
-# Set Python for Spark workers
-os.environ['PYSPARK_PYTHON'] = sys.executable
-os.environ['PYSPARK_DRIVER_PYTHON'] = sys.executable
-os.environ['JAVA_HOME'] = r'C:\Program Files\Java\jdk-11'
-os.environ['HADOOP_HOME'] = r'C:\hadoop'
-os.environ['SPARK_LOCAL_DIRS'] = r'C:\tmp'
-
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import *
-from pyspark.sql.types import *
+from pyspark.sql.functions import (avg, col, count, current_timestamp, from_json,
+                                   max, min, round, sum, window)
+from pyspark.sql.types import DoubleType, IntegerType, StringType, StructField, StructType
+
+
+def summarize_ticks(ticks):
+    """Group by time of receipt. Market event time stays available as a separate field."""
+    return ticks \
+        .withWatermark('processing_time', '10 seconds') \
+        .groupBy(
+            window('processing_time', '5 seconds'),
+            'symbol'
+        ) \
+        .agg(
+            count('*').alias('ticks'),
+            round(avg('price'), 2).alias('avg_price'),
+            round(min('price'), 2).alias('min_price'),
+            round(max('price'), 2).alias('max_price'),
+            sum('volume').alias('volume')
+        )
 
 
 def main():
+    # Leave importing this module free of machine-specific environment changes.
+    os.environ.setdefault('PYSPARK_PYTHON', sys.executable)
+    os.environ.setdefault('PYSPARK_DRIVER_PYTHON', sys.executable)
+    if os.name == 'nt':
+        os.environ.setdefault('JAVA_HOME', r'C:\Program Files\Java\jdk-11')
+        os.environ.setdefault('HADOOP_HOME', r'C:\hadoop')
+        os.environ.setdefault('SPARK_LOCAL_DIRS', r'C:\tmp')
+
     print('=' * 80)
-    print('SPARK KAFKA STREAMING - PRODUCTION VERSION')
+    print('Market data · Kafka and Spark Structured Streaming')
     print('=' * 80)
     print()
     
     # Create Spark with Kafka package
     print('Initializing Spark with Kafka support...')
     
-    spark = SparkSession.builder \
+    builder = SparkSession.builder
+    if os.name == 'nt':
+        builder = builder.config('spark.sql.warehouse.dir', 'file:///C:/tmp/spark-warehouse')
+    spark = builder \
         .appName('PortfolioRiskKafka') \
         .master('local[2]') \
         .config('spark.driver.host', '127.0.0.1') \
         .config('spark.driver.bindAddress', '127.0.0.1') \
-        .config('spark.sql.warehouse.dir', 'file:///C:/tmp/spark-warehouse') \
         .config('spark.jars.packages', 'org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0') \
         .config('spark.ui.enabled', 'false') \
         .getOrCreate()
@@ -76,21 +95,8 @@ def main():
         # Add processing time
         enriched_df = parsed_df.withColumn('processing_time', current_timestamp())
         
-        # 5-second windowed aggregations
-        stats_df = enriched_df \
-            .withWatermark('processing_time', '10 seconds') \
-            .groupBy(
-                window('processing_time', '5 seconds'),
-                'symbol'
-            ) \
-            .agg(
-                count('*').alias('ticks'),
-                round(avg('price'), 2).alias('avg_price'),
-                round(min('price'), 2).alias('min_price'),
-                round(max('price'), 2).alias('max_price'),
-                sum('volume').alias('volume')
-            )
-        
+        stats_df = summarize_ticks(enriched_df)
+
         print('Starting 5-second windowed aggregations...')
         print('Press Ctrl+C to stop')
         print('-' * 80)
